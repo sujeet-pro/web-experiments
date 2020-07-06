@@ -34,7 +34,9 @@ const ScalarInput: FC<PrimitiveWriteProps> = ({
   )
 
   useEffect(() => {
-    if (receivedValue === scalarValue) return
+    setScalarValue(receivedValue)
+  }, [receivedValue])
+  useEffect(() => {
     let isValid = isNullable
       ? true
       : scalarValue !== undefined && scalarValue !== null
@@ -46,14 +48,7 @@ const ScalarInput: FC<PrimitiveWriteProps> = ({
       }
       onChange(changeKey, scalarValue, isValid)
     }
-  }, [
-    changeKey,
-    onChange,
-    scalarValue,
-    isNullable,
-    nullableType,
-    receivedValue,
-  ])
+  }, [changeKey, onChange, scalarValue, isNullable, nullableType])
 
   if (!isScalarType(nullableType)) {
     return (

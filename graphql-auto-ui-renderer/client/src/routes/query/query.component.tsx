@@ -4,7 +4,7 @@ import Execution from '../../modules/introspection/execution/execution.component
 
 const Query: FC<{}> = () => {
   const params = useParams<{ query: string }>()
-  return <Execution name={params.query} />
+  return <Execution name={params.query} renderTabs={true} />
 }
 
 export default Query

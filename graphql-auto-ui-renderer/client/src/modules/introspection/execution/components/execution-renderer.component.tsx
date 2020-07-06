@@ -1,9 +1,15 @@
 import { MutationOptions, QueryLazyOptions } from '@apollo/client'
 import { Alert, Spin, Tabs } from 'antd'
-import { GraphQLField } from 'graphql'
+import {
+  getNullableType,
+  GraphQLArgument,
+  GraphQLField,
+  isScalarType,
+} from 'graphql'
 import { GraphqlCodeBlock } from 'graphql-syntax-highlighter-react'
-import React, { FC, useCallback, useEffect } from 'react'
+import React, { FC, useCallback, useEffect, useMemo } from 'react'
 import ReactJson from 'react-json-view'
+import { useLocation } from 'react-router-dom'
 import { useTabSync } from '../../common/tab-sync.hook'
 import PrimitiveRead from '../../primitives/primitive-read.component'
 import ArgsCollector from './args-collector.component'
@@ -20,6 +26,22 @@ export type ExecutionRendererProps = {
   geekMode: boolean
 }
 
+const getArgsStateFromParams = (
+  args: GraphQLArgument[],
+  queryParam: URLSearchParams,
+) => {
+  const defaultState: Record<string, any> = {}
+  args.forEach((arg) => {
+    if (
+      isScalarType(getNullableType(arg.type)) &&
+      (queryParam.get(arg.name) || arg.defaultValue)
+    ) {
+      defaultState[arg.name] = queryParam.get(arg.name) || arg.defaultValue
+    }
+  })
+  return defaultState
+}
+
 const { TabPane } = Tabs
 const ExecutionRenderer: FC<ExecutionRendererProps> = ({
   method,
@@ -33,6 +55,7 @@ const ExecutionRenderer: FC<ExecutionRendererProps> = ({
   geekMode,
 }) => {
   const [tab, updateTab] = useTabSync('Renderer')
+  const { search } = useLocation()
   const onArgsSubmit = useCallback(
     (args) => {
       execute({
@@ -40,6 +63,10 @@ const ExecutionRenderer: FC<ExecutionRendererProps> = ({
       })
     },
     [execute],
+  )
+  const argsParams = useMemo(
+    () => getArgsStateFromParams(field.args || [], new URLSearchParams(search)),
+    [field.args, search],
   )
   useEffect(() => {
     if (field.args.length === 0) {
@@ -61,7 +88,8 @@ const ExecutionRenderer: FC<ExecutionRendererProps> = ({
     <>
       {field.args.length > 0 ? (
         <ArgsCollector
-          args={field.args}
+          field={field}
+          value={argsParams}
           onSubmit={onArgsSubmit}
           geekMode={geekMode}
         />

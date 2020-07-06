@@ -1,9 +1,10 @@
 import { Alert, Button, Col, Collapse, Dropdown, Row } from 'antd'
 import { getNullableType, isObjectType } from 'graphql'
-import React, { FC } from 'react'
+import React, { FC, useContext } from 'react'
 import { MenuOutlined } from '@ant-design/icons'
 import { gutter } from '../../../../constants/antd-defaults.constants'
 import ExecutorLink from '../../common/executor-link/executor-link.component'
+import IntrospectionContext from '../../introspection.context'
 import PrimitiveRead from '../primitive-read.component'
 import { PrimitiveReadProps } from '../primitive.modal'
 import { parseLabelString } from '../../common/label/label.component'
@@ -11,6 +12,7 @@ import { segregateObjectFields } from './object.utility'
 
 const { Panel } = Collapse
 const ObjectRead: FC<PrimitiveReadProps> = ({ type, value, label }) => {
+  const { methodMapper } = useContext(IntrospectionContext)
   if (value === null || value === undefined) return null
   const title = `${
     label ? parseLabelString(label) : ''
@@ -26,27 +28,29 @@ const ObjectRead: FC<PrimitiveReadProps> = ({ type, value, label }) => {
         key={nullable.name}
         header={title}
         extra={
-          <Dropdown
-            trigger={['click']}
-            overlay={
-              <ExecutorLink
-                type={nullable.name}
-                linkType="all"
-                renderMode="menu"
-                entityId={value?.id}
-              />
-            }
-          >
-            <Button
-              type="primary"
-              ghost
-              icon={<MenuOutlined />}
-              size="small"
-              onClick={(e) => e.stopPropagation()}
+          methodMapper[nullable.name] ? (
+            <Dropdown
+              trigger={['click']}
+              overlay={
+                <ExecutorLink
+                  type={nullable.name}
+                  linkType="all"
+                  renderMode="menu"
+                  entityId={value?.id}
+                />
+              }
             >
-              Methods
-            </Button>
-          </Dropdown>
+              <Button
+                type="primary"
+                ghost
+                icon={<MenuOutlined />}
+                size="small"
+                onClick={(e) => e.stopPropagation()}
+              >
+                Methods
+              </Button>
+            </Dropdown>
+          ) : null
         }
       >
         <Row gutter={gutter}>

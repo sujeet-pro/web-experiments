@@ -1,45 +1,55 @@
 import { Button, Card } from 'antd'
-import { getNullableType, GraphQLArgument, isScalarType } from 'graphql'
-import React, { FC, useCallback, useState } from 'react'
+import {
+  getNullableType,
+  GraphQLArgument,
+  GraphQLField,
+  isScalarType,
+} from 'graphql'
+import React, {
+  Dispatch,
+  FC,
+  SetStateAction,
+  useCallback,
+  useEffect,
+  useMemo,
+  useState,
+} from 'react'
 import ReactJson from 'react-json-view'
 import { useLocation } from 'react-router-dom'
 import PrimitiveWrite from '../../primitives/primitive-write.component'
 
 export type ArgsCollectorProps = {
-  args: GraphQLArgument[]
+  field: GraphQLField<any, any>
   onSubmit: (variables: any) => void
   geekMode: boolean
+  value: Record<string, any>
 }
 
 type TObject = { [idx: string]: any }
 
 const ArgsCollector: FC<ArgsCollectorProps> = ({
-  args,
+  field,
   geekMode,
   onSubmit,
+  value,
 }) => {
-  const { search } = useLocation<TObject>()
-  const defaultState: TObject = {}
-  const queryParam = new URLSearchParams(search)
-  args.forEach((arg) => {
-    if (
-      isScalarType(getNullableType(arg.type)) &&
-      (queryParam.get(arg.name) || arg.defaultValue)
-    ) {
-      defaultState[arg.name] = queryParam.get(arg.name) || arg.defaultValue
-    }
-  })
-  const [state, setState] = useState<TObject>(defaultState)
-  const onChangeHandler = useCallback((argKey, argValue, isArgValid) => {
-    setState((state) => {
-      if (state[argKey] === argValue) return state
-      return { ...state, [argKey]: argValue }
-    })
-  }, [])
+  const args = field.args
+  const [state, setState] = useState(value)
+  const onChangeHandler = useCallback(
+    (argKey, argValue, isArgValid) => {
+      setState((preState) => {
+        if (preState[argKey] === argValue) return preState
+        return { ...preState, [argKey]: argValue }
+      })
+    },
+    [setState],
+  )
   const onInit = useCallback(() => {
     onSubmit(state)
   }, [onSubmit, state])
-
+  useEffect(() => {
+    setState(value)
+  }, [value])
   return (
     <div>
       <div className="display-flex align-items-center justify-content-space-between margin-vertical">
@@ -60,7 +70,11 @@ const ArgsCollector: FC<ArgsCollectorProps> = ({
         </div>
       ))}
       {geekMode && state ? (
-        <Card title="Argument Variables" size="small">
+        <Card
+          title="Argument Variables"
+          size="small"
+          className="margin-vertical"
+        >
           <ReactJson src={state} />
         </Card>
       ) : null}

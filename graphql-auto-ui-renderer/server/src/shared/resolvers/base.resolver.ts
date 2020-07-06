@@ -48,7 +48,6 @@ export function createBaseResolver<E, IC, IU>(
       @Arg('id', (type) => ID) id: string,
       @Info() info: GraphQLResolveInfo,
     ): Promise<E> {
-      console.log(info.fieldNodes)
       return this.repository.findOne(id)
     }
 
