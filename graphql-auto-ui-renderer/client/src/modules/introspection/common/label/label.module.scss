@@ -1,0 +1,12 @@
+.label {
+  display: inline-block;
+  margin-bottom: 8px;
+  font-weight: bold;
+  width: 100%;
+}
+
+.required::after {
+  content: '*';
+  color: red;
+  padding-left: 4px;
+}
